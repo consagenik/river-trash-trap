@@ -553,28 +553,34 @@ document.querySelectorAll('[data-fig]').forEach((el, i) => {
   const count = () => { const uk = document.documentElement.lang === 'uk'; $('rv').setAttribute('aria-label', uk ? 'Зміни' : 'Changes'); $('rv-prev').setAttribute('aria-label', uk ? 'Назад' : 'Back'); $('rv-next').setAttribute('aria-label', uk ? 'Далі' : 'Next'); $('rv-close').setAttribute('aria-label', uk ? 'Закрити' : 'Close'); i = -1; $('rv-n').textContent = 0; $('rv-t').textContent = list().length; };
   // the change sits in the middle of the free part of the screen; a tall one starts near its top
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let want = null;
+  let want = null, target = null, fixing = false;
+  // on phones the contents list above the text opens and closes its stages while the page scrolls,
+  // so a smooth scroll can stop short: when our scroll ends, measure again and finish the move
+  const settle = () => { if (!fixing) return; fixing = false; requestAnimationFrame(() => target && place(target)); };
+  if ('onscrollend' in window) addEventListener('scrollend', settle);
   const place = el => {
     const bar = $('rv').getBoundingClientRect(), phone = innerWidth <= 700;
     const top = phone ? bar.bottom : 0, room = (phone ? innerHeight : bar.top) - top;
     const r = el.getBoundingClientRect(), gap = r.height + 32 > room ? 16 : (room - r.height) / 2;
     const y = Math.round(scrollY + r.top - top - gap);
     if (y === want) return;  // the same target: let a running scroll finish
-    want = y; window.scrollTo({ top: y, behavior: calm.matches ? 'instant' : 'smooth' });
+    want = y; fixing = true;
+    window.scrollTo({ top: y, behavior: calm.matches ? 'instant' : 'smooth' });
+    if (!('onscrollend' in window)) setTimeout(settle, 800);
   };
   const show = step => {
     const items = list(); if (!items.length) return;
     i = (i + step + items.length) % items.length;
     const el = items[i];
     for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    want = null; place(el); requestAnimationFrame(() => place(el));
+    target = el; want = null; place(el); requestAnimationFrame(() => place(el));
     document.querySelectorAll('.rv-flash').forEach(x => x.classList.remove('rv-flash'));
     el.classList.add('rv-flash'); setTimeout(() => el.classList.remove('rv-flash'), 1600);
     $('rv-n').textContent = i + 1; $('rv-t').textContent = items.length;
   };
   const open = () => { document.body.classList.add('rv-on'); count(); show(1); };
   document.querySelectorAll('.rv-open').forEach(b => b.addEventListener('click', open));
-  $('rv-close').addEventListener('click', () => document.body.classList.remove('rv-on'));
+  $('rv-close').addEventListener('click', () => { target = null; document.body.classList.remove('rv-on'); });
   $('rv-next').addEventListener('click', () => show(1));
   $('rv-prev').addEventListener('click', () => show(-1));
   $('rv-del').addEventListener('change', e => { document.body.classList.toggle('rv-nodel', !e.target.checked); count(); });
