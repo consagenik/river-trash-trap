@@ -93,11 +93,10 @@ details > summary .v { margin-left:auto; color:var(--muted); font-weight:400; fo
 .stage { position:relative; margin-top:48px; } .stage h3 { margin-top:0; }
 .hn { font-family:"Onest", sans-serif; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; }
 .steps li::marker { color:var(--muted); }
-/* stages c: folded, step count on the right */
+/* stages c: folded, rows set like the other folds */
 .sc, .sc + .sc { margin-top:0; } .sc + .sc { border-top:0; }
 details > summary:not(:has(.v))::after { margin-left:auto; }
-.sc > summary { font-family:"Onest", sans-serif; font-size:1.25rem; }
-.sc > summary .hn { min-width:32px; }
+.sc > summary .hn { min-width:24px; font-family:inherit; }
 #how .sc:first-child { margin-top:24px; }
 @media (max-width:860px) {
   .page { padding:16px 16px 64px; }
